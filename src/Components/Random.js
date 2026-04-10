@@ -5,6 +5,8 @@ function Random() {
   const [randomNumber, setRandomNumber] = useState(null); // null instead of 0
   const [guessValue, setGuessValue] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [hasCheckedGuess, setHasCheckedGuess] = useState(false);
+  const [hasWon, setHasWon] = useState(false);
 
   // Generate ONCE when component mounts
   React.useEffect(() => {
@@ -16,7 +18,7 @@ function Random() {
 
   const handleGuess = () => {
     const userGuess = parseInt(guessValue);
-
+    setHasCheckedGuess(true);
     if (isNaN(userGuess)) {
       setFeedback("Please enter a valid number!");
       return;
@@ -24,6 +26,7 @@ function Random() {
 
     if (userGuess === randomNumber) {
       setFeedback("Congratulations! You guessed the number!");
+      setHasWon(true);
     } else if (userGuess < randomNumber) {
       setFeedback("Too low! Try again.");
     } else {
@@ -32,13 +35,14 @@ function Random() {
   };
 
   const resetGame = () => {
-    setRandomNumber(null);
-    setGuessValue("");
-    setFeedback("");
     const min = 1;
     const max = 100;
     const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
     setRandomNumber(randomNum);
+    setGuessValue("");
+    setFeedback("");
+    setHasCheckedGuess(false);
+    setHasWon(false);
   };
 
   return (
@@ -53,7 +57,7 @@ function Random() {
         placeholder="Enter your guess"
       />
       <div className="buttons">
-        <button onClick={handleGuess} className="checkGuessBtn">
+        <button onClick={handleGuess} className="checkGuessBtn" disabled={hasWon}>
           Check Guess
         </button>
         <button onClick={resetGame} className="newGame">
@@ -61,7 +65,7 @@ function Random() {
         </button>
       </div>
 
-      {randomNumber !== null && !feedback.includes("Congratulations") && (
+      {hasCheckedGuess  && (
         <p>Random Number: {randomNumber}</p>
       )}
 
